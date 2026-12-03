@@ -56,7 +56,8 @@ def ap(b,m):
  if p==3 and r==0:p=4
  n[pa[-1]]=p;return bytes(n)
 class A(Exception):pass
-def qs(b,s,a,be,q):
+def qs(b,s,a,be,q,c):
+ if c>39:return 0
  N[0]+=1
  if N[0]>B:raise A
  ms=gn(b,s)
@@ -67,20 +68,21 @@ def qs(b,s,a,be,q):
  if q>15:return a
  cs=[m for m in ms if m[1]];cs.sort(key=lambda m:-len(m[1]))
  for m in cs:
-  v=-qs(ap(b,m),-s,-be,-a,q+1)
+  v=-qs(ap(b,m),-s,-be,-a,q+1,0)
   if v>=be:return be
   if v>a:a=v
  return a
-def ab(b,s,d,a,be):
+def ab(b,s,d,a,be,c):
+ if c>39:return 0
  N[0]+=1
  if N[0]>B:raise A
- k=(b,s);e=T.get(k)
+ k=(b,s,c);e=T.get(k)
  if e and e[0]>=d:
   if e[2]==0:return e[1]
   if e[2]==1:a=max(a,e[1])
   else:be=min(be,e[1])
   if a>=be:return e[1]
- if d<=0:return qs(b,s,a,be,0)
+ if d<=0:return qs(b,s,a,be,0,c)
  ms=gn(b,s)
  if not ms:return-M-d
  ms.sort(key=lambda m:(-len(m[1]),m))
@@ -88,7 +90,7 @@ def ab(b,s,d,a,be):
  if e and e[3] in ms:ms.remove(e[3]);ms.insert(0,e[3])
  o=a;bv=-10**9;bm=ms[0]
  for m in ms:
-  v=-ab(ap(b,m),-s,d-1,-be,-a)
+  v=-ab(ap(b,m),-s,d-1,-be,-a,0 if m[1] else c+1)
   if v>bv:bv=v;bm=m
   if v>a:a=v
   if a>=be:
@@ -96,10 +98,10 @@ def ab(b,s,d,a,be):
    break
  T[k]=(d,bv,1 if bv>=be else 2 if bv<=o else 0,bm)
  return bv
-def rt(b,s,ms,d):
+def rt(b,s,ms,d,c):
  o=-10**9;bm=ms[0];a=-10**9
  for m in ms:
-  v=-ab(ap(b,m),-s,d-1,-10**9,-a)
+  v=-ab(ap(b,m),-s,d-1,-10**9,-a,0 if m[1] else c+1)
   if v>o:o=v;bm=m
   if v>a:a=v
  return o,bm
@@ -109,13 +111,13 @@ def ps(m):
   if abs(x[1]-y[1])==2:ca.append((x[1]+y[1])//2*4+((x[0]+y[0])//2-((x[1]+y[1])//2&1))//2)
  return pa,tuple(ca)
 def fm(m):return "".join(F[(i%4)*2+(i//4&1)]+str(i//4+1)for i in m[0])
-def ch(b,s,lg):
+def ch(b,s,lg,n):
  ms=[ps(m)for m in lg]
  if len(ms)==1:return 0,lg[0]
  N[0]=0;bv=0;bm=ms[0];d=1
  while d<=14:
   try:
-   v,m2=rt(b,s,ms,d);bv=v;bm=m2
+   v,m2=rt(b,s,ms,d,n);bv=v;bm=m2
    if abs(v)>M-100:break
   except A:break
   d+=1
@@ -131,7 +133,7 @@ while True:
  if g.get("status")=="done":break
  while g.get("status")=="your_move":
   f=g["position"].split();b=bytes(P[c]for c in f[0]);s=1 if f[1]=="b" else -1
-  v,mv=ch(b,s,g["legal_moves"])
+  v,mv=ch(b,s,g["legal_moves"],int(f[2]))
   g=post("/move",{"game":g["game"],"move":mv})
  print("game",g.get("game"),g.get("outcome"),g.get("reason"),file=sys.stderr)
 print("done",g.get("wins"),g.get("draws"),g.get("losses"),file=sys.stderr)
